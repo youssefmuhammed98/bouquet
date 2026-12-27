@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A bouquet for you</title>
+<meta name="claude:search" content="An animated bouquet of pink roses drawn from glowing dots on black, with falling petals and a typed love message. Tap to watch it bloom again. A digital flower gift.">
+<style>:root{color-scheme:dark}html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:manipulation}</style></head><body>
+<canvas id="c" role="img" aria-label="Pink rose bouquet. Real flowers die. These don’t. Yours, forever."></canvas>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),R=Math.random,T=Math.PI*2;
+let W,H,S,t0=performance.now();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);S=Math.min(W/400,H/700)}
+addEventListener('resize',size);size();c.onclick=()=>t0=performance.now();
+
+/* points: x,y(up),z,color,size,delay */
+const P=[];const add=(x,y,z,col,s,d)=>P.push({x,y,z,col,s,d});
+function rose(cx,cy,cz,r,delay,tilt){
+ for(let l=0;l<7;l++){const f=l/6,rad=r*(.16+.84*f),n=l<2?4:5;
+  for(let p=0;p<n;p++){const a0=p/n*T+l*.9;
+   for(let i=0;i<(14+l*9)*r/60;i++){const u=R()*2-1,v=Math.sqrt(R()),a=a0+u*(T/n)*.62,
+    rr=rad*(.55+.45*v)*(1-.12*u*u),
+    h=r*.42*(1-f)+v*v*r*.22*(1-u*u*.6)-f*r*.12;
+    const x=Math.cos(a)*rr,z=Math.sin(a)*rr,y=h+z*tilt;
+    const col=v>.9?'#ff86c2':v>.6?'#f0378d':l<3?'#d4106c':'#a80d55';
+    add(cx+x,cy+y,cz+z,col,v>.9?2.3:2,delay+f*.9+R()*.3);}}}}
+rose(0,62,30,78,.2,-.55);
+[[-78,48,12],[78,52,8],[-42,98,-20],[46,100,-24],[0,30,62],[-90,12,-6],[88,14,-4]].forEach((p,i)=>rose(p[0],p[1],p[2],i<4?48:38,1.8+i*.5,-.45));
+for(let i=0;i<150;i++){const a=R()*T,q=Math.sqrt(R()),cx=Math.cos(a)*q*122,cz=Math.sin(a)*q*70,cy=18+R()*80*(1-q*.6)-q*20,an=R()*T;
+ for(let k=0;k<16;k++){const u=R()*2-1,v=(R()*2-1)*(1-u*u)*5;add(cx+Math.cos(an)*u*13-Math.sin(an)*v,cy+Math.sin(an)*u*13+Math.cos(an)*v,cz,R()<.5?'#12463a':'#1f6b52',1.8,.6+R())}}
+/* wrap and stems */
+for(let i=0;i<1700;i++){const v=R(),a=R()*T,neck=-92,
+ y=v<.68?neck+(v/.68)*105:neck-((v-.68)/.32)*92,
+ rad=y>neck?12+(y-neck)*1.05:12+(neck-y)*.38;
+ const edge=i%3==0?Math.round(a/T*18)/18*T:a;
+ add(Math.cos(edge)*rad,y,Math.sin(edge)*rad*.55,R()<.3?'#d8d2dc':'#77707d',1.5,R()*.8)}
+/* bow */
+for(let i=0;i<900;i++){const a=R()*T,s=i%2?1:-1,j=(R()-.5)*5;
+ if(i<600)add(s*(1-Math.cos(a))*24+j,-92+Math.sin(a)*(1-Math.cos(a))*11+j,28,'#f3eef5',1.8,.9+R()*.4);
+ else{const u=R();add(s*u*34+j,-94-u*56+j,28,'#e6e0ea',1.8,1+u*.4)}}
+
+const petals=Array.from({length:38},()=>({x:R(),y:R(),v:.025+R()*.04,a:R()*T,s:2+R()*5}));
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function type(str,y,start,t){const n=Math.max(0,Math.floor((t-start)*16));if(!n)return;
+ g.fillStyle='#ddd4da';g.font=`${Math.max(13,15*S)}px "Courier New",monospace`;g.textAlign='left';
+ const x=W/2-g.measureText(str).width/2;g.fillText(str.slice(0,n),x,y)}
+function frame(now){
+ const t=still?20:(now-t0)/1000;
+ g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
+ const cy=H*.47,zoom=1+1.3*(1-ease(t/4)),ang=Math.sin(t*.5)*.35,cs=Math.cos(ang),sn=Math.sin(ang);
+ const glow=g.createRadialGradient(W/2,cy-70*S,0,W/2,cy-70*S,220*S);
+ glow.addColorStop(0,`rgba(255,30,130,${.22+.07*Math.sin(t*2)})`);glow.addColorStop(1,'rgba(255,30,130,0)');
+ g.fillStyle=glow;g.fillRect(0,0,W,H);
+ for(const p of P){const e=ease((t-p.d)/1.4);if(!e)continue;
+  const x=p.x*cs+p.z*sn,z=p.z*cs-p.x*sn,k=520/(520-z)*S*zoom*1.15;
+  const sx=W/2+x*(2-e)*k,sy=cy-(p.y-(1-e)*40-(zoom-1)*50)*k;
+  g.globalAlpha=e*(z<0?.7:1);g.fillStyle=p.col;const d=p.s*k*.9;g.fillRect(sx,sy,d,d)}
+ g.globalAlpha=ease(t-3);
+ g.save();g.translate(W/2+52*S,cy+125*S);g.rotate(.3);g.strokeStyle='#e9b8d0';g.lineWidth=1;g.strokeRect(-14*S,-13*S,96*S,26*S);
+ g.fillStyle='#fff';g.font=`${12*S}px "Courier New",monospace`;g.textAlign='center';g.fillText('For Spotzal',34*S,4*S);g.restore();
+ g.globalAlpha=.8;g.fillStyle='#e0367f';
+ for(const p of petals){const y=((p.y+t*p.v)%1)*H,x=p.x*W+Math.sin(t+p.a)*18;g.beginPath();g.ellipse(x,y,p.s*S,p.s*S*.55,p.a+t,0,T);g.fill()}
+ g.globalAlpha=1;
+ type("Real flowers die. These don’t.",Math.max(40,cy-255*S),3.5,t);
+ type("Yours, forever. ♥",Math.min(H-40,cy+255*S),7,t);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
